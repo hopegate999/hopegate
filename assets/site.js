@@ -24,6 +24,20 @@ const GFORM = {
 };
 
 document.documentElement.classList.add('js');
+/* 網址帶 ?embed=1：這一頁是放在首頁的小視窗裡顯示 */
+const EMBED = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window;
+if (EMBED) {
+  document.documentElement.classList.add('embed');
+  // 小視窗裡的連結（報名、看別的頁面）要在整個視窗打開，不要擠在小視窗裡
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || a.target === '_blank') return;
+    if (a.getAttribute('href').charAt(0) === '#') return;
+    a.target = '_top';
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !(document.getElementById('cmBack') && !document.getElementById('cmBack').hidden)) parent.postMessage('hg-close-program', location.origin);
+  });
+}
 
 /* ===== 首頁希望之門：光芒與光點跟著門的位置 ===== */
 (function(){
@@ -357,8 +371,23 @@ function applySettings(rows){
     const a = $('announce'); a.textContent = '';
     a.appendChild(el('span', 'ann-tag', '最新消息'));
     a.appendChild(document.createTextNode(s.announcement));
-    const link = safeUrl(s.announcement_link || '');
-    if (link) { a.appendChild(document.createTextNode(' ')); const x = el('a', 'ann-btn', '了解更多 →'); x.href = link; if (new URL(link).origin !== location.origin) { x.target = '_blank'; x.rel = 'noopener'; } a.appendChild(x); }
+    // 舊網址（athenalee768.github.io）自動換成目前網站的網址
+    const link = safeUrl((s.announcement_link || '').replace(/^https?:\/\/athenalee768\.github\.io\/hopegate\//i, new URL('.', location.href).href));
+    if (link) {
+      a.appendChild(document.createTextNode(' '));
+      const x = el('a', 'ann-btn', '了解更多 →'); x.href = link;
+      const cid = (link.match(/course\.html\?id=([0-9a-f-]{36})/i) || [])[1];
+      if (cid) {
+        // 公告連到某一門課：在目前頁面跳出課程小視窗，不另開視窗
+        x.href = 'course.html?id=' + cid;
+        x.addEventListener('click', e => {
+          if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+          const c = courseList.find(k => String(k.id) === cid);
+          if (c) { e.preventDefault(); openCourse(c); }
+        });
+      } else if (new URL(link).origin !== location.origin) { x.target = '_blank'; x.rel = 'noopener'; }
+      a.appendChild(x);
+    }
     a.hidden = false;
   }
   if (s.contact_email) document.querySelectorAll('[data-set="contact_email"]').forEach(n => n.textContent = s.contact_email);
@@ -404,8 +433,7 @@ function applySettings(rows){
 /* ===== 讀取後台資料 ===== */
 function done(){ if (!musicSet) setupMusic(DEFAULT_MUSIC); document.body.classList.add('loaded'); }
 if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
-  const needCourses = $('courseList') || $('signup');
-  const pC = needCourses ? sb('hg_courses', 'select=*&published=eq.true&order=sort.asc,created_at.desc').then(renderCourses).catch(() => {}) : Promise.resolve();
+  const pC = sb('hg_courses', 'select=*&published=eq.true&order=sort.asc,created_at.desc').then(renderCourses).catch(() => {});
   if ($('gallery')) sb('hg_photos', 'select=*&published=eq.true&order=sort.asc,created_at.desc').then(renderGallery).catch(() => {});
   const pS = sb('hg_settings', 'select=key,value').then(applySettings).catch(() => {});
   Promise.all([pC, pS]).then(() => {
@@ -414,6 +442,61 @@ if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
     if (wantId && $('signup')) { const c = courseList.find(x => String(x.id) === wantId); if (c) selectCourse(c); }
   }).finally(done);
 } else done();
+
+/* ===== 首頁：點「了解計畫」在小視窗打開計畫頁，不換網址 ===== */
+(function(){
+  const PAGES = { 'women.html':'women', 'family.html':'family', 'kids.html':'kids' };
+  if (EMBED || !$('entryGrid')) return;   // 只有首頁才用小視窗
+  let modal = null, pushed = false;
+  function build(){
+    modal = el('div', 'pg-modal'); modal.hidden = true;
+    modal.setAttribute('role', 'dialog'); modal.setAttribute('aria-modal', 'true'); modal.setAttribute('aria-label', '計畫介紹');
+    const box = el('div', 'pg-box');
+    const x = el('button', 'pg-x'); x.type = 'button'; x.setAttribute('aria-label', '關閉'); x.append(el('b', '', '×'), document.createTextNode('關閉'));
+    const ld = el('div', 'pg-loading', '載入中…');
+    box.append(ld, x); modal.appendChild(box); document.body.appendChild(modal);
+    x.addEventListener('click', close);
+    modal.addEventListener('click', e => { if (e.target === modal) close(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !modal.hidden) close(); });
+    addEventListener('message', e => { if (e.origin === location.origin && e.data === 'hg-close-program' && !modal.hidden) close(); });
+    addEventListener('popstate', () => { if (!modal.hidden && !(history.state && history.state.hgProgram)) { pushed = false; hide(); } });
+  }
+  function open(page, push){
+    if (!modal) build();
+    const box = modal.querySelector('.pg-box');
+    const old = box.querySelector('iframe'); if (old) old.remove();
+    box.querySelector('.pg-loading').hidden = false;
+    const f = document.createElement('iframe');
+    f.title = '計畫介紹'; f.src = page + '?embed=1';
+    f.addEventListener('load', () => { box.querySelector('.pg-loading').hidden = true; try { f.contentWindow.focus(); } catch (e) {} });
+    box.insertBefore(f, box.querySelector('.pg-x'));
+    modal.hidden = false; document.body.style.overflow = 'hidden';
+    if (push !== false) { history.pushState({ hgProgram: page }, '', '#' + PAGES[page]); pushed = true; }
+    modal.querySelector('.pg-x').focus();
+  }
+  function hide(){
+    if (!modal) return;
+    modal.hidden = true; document.body.style.overflow = '';
+    const f = modal.querySelector('iframe'); if (f) f.remove();
+  }
+  function close(){
+    if (pushed && history.state && history.state.hgProgram) { pushed = false; history.back(); hide(); }
+    else { hide(); if (/^#(women|family|kids)$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search); }
+  }
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const page = PAGES[a.getAttribute('href')]; if (!page) return;
+    e.preventDefault(); open(a.getAttribute('href'));
+  });
+  // 分享的網址帶 #women、#family、#kids 時，直接打開那個計畫
+  function fromHash(){
+    const h = location.hash.slice(1).replace(/^prog-/, '');
+    const hit = Object.keys(PAGES).find(k => PAGES[k] === h);
+    if (hit && (!modal || modal.hidden)) open(hit, false);
+  }
+  fromHash();
+  addEventListener('hashchange', fromHash);
+})();
 
 /* ===== 舊版說明會報名表 → Google 表單（後台沒有設定題目時才會用到） ===== */
 (function(){

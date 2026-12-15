@@ -655,3 +655,16 @@ footer .copy{margin-top:36px;font-size:16px;color:var(--muted)}
 @media(max-width:620px){.status-grid.four{grid-template-columns:1fr}}
 .mol-cta{margin-top:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 24px;padding:24px 30px;border-left:5px solid var(--mol)}
 .mol-cta p{font-family:var(--serif);font-weight:700;color:var(--navy);font-size:20px}
+
+/* ===== 首頁「了解計畫」跳出小視窗 ===== */
+.pg-modal{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;background:rgba(10,30,60,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.pg-box{position:relative;width:min(1180px,100%);height:min(90vh,1000px);background:var(--sky-50);border-radius:24px;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);animation:cmIn .25s ease-out}
+.pg-box iframe{display:block;width:100%;height:100%;border:0;background:var(--sky-50)}
+.pg-x{position:absolute;top:14px;right:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 18px 0 14px;border-radius:999px;border:0;background:#fff;color:var(--navy);font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px -8px rgba(0,0,0,.45)}
+.pg-x b{font-size:26px;line-height:1;font-weight:400}
+.pg-x:hover,.pg-x:focus-visible{background:#eaf4ff}
+.pg-loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:18px}
+@media(max-width:720px){.pg-modal{padding:0}.pg-box{width:100%;height:100%;border-radius:0}.pg-x{top:10px;right:10px;height:42px;font-size:16px}}
+/* 在小視窗裡顯示計畫頁時，隱藏網站上方選單、頁尾等 */
+.embed .announce,.embed .nav,.embed footer,.embed .music-btn,.embed .music-box,.embed .others-sec{display:none!important}
+.embed .page-hero{padding-top:44px}.embed .page-hero .crumb{display:none}
