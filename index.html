@@ -1049,16 +1049,16 @@ footer .copy{margin-top:36px;font-size:16px;color:var(--muted)}
         <a class="btn btn-gold" id="ev-btn" href="#notice">看報名資格並填寫 ↓</a>
       </div>
     </div>
-    <div id="dynWrap" hidden>
-      <form class="card glass" id="dynForm" novalidate></form>
-      <div class="glass" id="dynOk" hidden></div>
-    </div>
     <div class="notice fade" id="notice">
       <h3><span class="warn" aria-hidden="true">⚠️</span>報名注意事項（補助資格）</h3>
       <ol><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">1</span><span>限女性，年齡不拘</span><em class="sr">可報名</em></li><li class="no"><span class="mk" aria-hidden="true">✕</span><span class="nm">2</span><span>目前有勞保或公保者，無法參加（勞保掛工會者請見第 3 點）</span><em class="sr">不符資格</em></li><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">3</span><span>勞保掛在工會者可以參加，但需簽訂切結書，證明確實沒有工作</span><em class="sr">可報名</em></li><li class="no"><span class="mk" aria-hidden="true">✕</span><span class="nm">4</span><span>勞保掛在公司行號者，無法參加</span><em class="sr">不符資格</em></li><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">5</span><span>有農保者可以報名</span><em class="sr">可報名</em></li><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">6</span><span>退休滿 180 天的公教人員可以報名</span><em class="sr">可報名</em></li><li class="no"><span class="mk" aria-hidden="true">✕</span><span class="nm">7</span><span>在學學生無法參加</span><em class="sr">不符資格</em></li></ol>
       <p class="notice-foot">補助資格及金額依主管機關公告與審核結果為準。不確定自己是否符合資格，歡迎來信 <b data-set="contact_email">hopegate999@gmail.com</b> 或於說明會現場詢問。</p>
     </div>
     <div id="form-start"></div>
+    <div id="dynWrap" hidden>
+      <form class="card glass" id="dynForm" novalidate></form>
+      <div class="glass" id="dynOk" hidden></div>
+    </div>
 
     <form class="card glass" id="form" novalidate hidden>
       <fieldset class="fs">
@@ -1446,7 +1446,8 @@ function applySettings(rows){
   try { efQs = s.event_form ? JSON.parse(s.event_form) : []; } catch (e) { efQs = []; }
   const api = safeUrl(s.form_api_url || '');
   if (!sig && efQs.length && api) {
-    ['notice', 'form-start', 'form', 'gform'].forEach(id => { const n = document.getElementById(id); if (n) n.hidden = true; });
+    // 報名注意事項（補助資格）保留顯示，「看報名資格並填寫」按鈕才有地方可跳
+    ['form', 'gform'].forEach(id => { const n = document.getElementById(id); if (n) n.hidden = true; });
     document.getElementById('signup-title').textContent = s.event_form_title || ((s.event_title || '說明會') + '｜報名');
     document.getElementById('signup-lead').textContent = s.event_form_lead || '';
     renderDyn(efQs, api, s.event_form_confirm || '', safeUrl(s.line_url || ''));
