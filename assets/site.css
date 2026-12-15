@@ -668,3 +668,19 @@ footer .copy{margin-top:36px;font-size:16px;color:var(--muted)}
 /* 在小視窗裡顯示計畫頁時，隱藏網站上方選單、頁尾等 */
 .embed .announce,.embed .nav,.embed footer,.embed .music-btn,.embed .music-box,.embed .others-sec{display:none!important}
 .embed .page-hero{padding-top:44px}.embed .page-hero .crumb{display:none}
+/* 報名頁：選擇課程 */
+.pick{max-width:920px;margin:0 auto 26px;padding:26px 28px;border-radius:20px;scroll-margin-top:110px}
+.pick h3{font-size:22px;margin-bottom:14px}
+.pick h3 i{color:var(--err);font-style:normal;margin-left:4px}
+.pick-list{display:grid;gap:12px}
+.pick-opt{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;font:inherit;padding:16px 20px;border-radius:16px;border:2px solid var(--sky-200);background:#fff;cursor:pointer;transition:.18s}
+.pick-opt:hover{border-color:var(--sky-500)}
+.pick-opt[aria-checked="true"]{border-color:var(--gold);background:#fff8e1;box-shadow:0 10px 24px -14px rgba(201,138,11,.9)}
+.pick-dot{flex:none;width:24px;height:24px;margin-top:3px;border-radius:50%;border:2px solid #9fb6cf;background:#fff}
+.pick-opt[aria-checked="true"] .pick-dot{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 4px #fff}
+.pick-txt{display:grid;gap:2px}
+.pick-txt b{font-family:var(--serif);font-size:20px;color:var(--navy);line-height:1.45}
+.pick-txt small{font-size:16px;color:var(--sky-700)}
+.pick-txt small.pick-ext{color:var(--gold-deep);font-weight:700}
+.pick-msg{color:var(--err);font-weight:700;margin-top:10px}
+.pick-msg:empty{display:none}

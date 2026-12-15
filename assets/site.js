@@ -251,18 +251,68 @@ function showChosen(title, meta){
   $('chosenMeta').hidden = !meta;
   box.hidden = !title;
 }
+let picking = false;          // 報名頁是否顯示「選擇課程」
+let formMode = '';            // 本站報名表用哪一種：'dyn' 或 'legacy'
 function selectCourse(c){
   chosenCourse = c;
   if (!$('signup')) return;
   const main = isMainEvent(c);
-  showChosen(c.title, [c.date_text && '日期｜' + c.date_text, c.location && '地點｜' + c.location].filter(Boolean).join('\n'));
-  const st = $('signup-title');
-  if (!main) { st.textContent = (c.title || '') + '｜報名'; $('signup-lead').textContent = ''; }
+  if (picking) {
+    document.querySelectorAll('#pickList .pick-opt').forEach(b => b.setAttribute('aria-checked', b.dataset.id === String(c.id)));
+    $('pickMsg').textContent = '';
+  } else {
+    showChosen(c.title, [c.date_text && '日期｜' + c.date_text, c.location && '地點｜' + c.location].filter(Boolean).join('\n'));
+    const st = $('signup-title');
+    if (!main) { st.textContent = (c.title || '') + '｜報名'; $('signup-lead').textContent = ''; }
+  }
   // 勞動部婦女AI課程才顯示補助資格注意事項
   const notice = $('notice'); if (notice) notice.hidden = !(main || (c.program || '') === 'women');
   const back = $('backLink');
   if (back && c.program) { const pg = { women:'ai.html', growth:'women.html', family:'family.html', kids:'kids.html' }[c.program]; if (pg) back.href = pg; }
+  // 這門課有自己的外部報名表：顯示前往按鈕，隱藏本站報名表
+  const ext = safeUrl(c.signup_url || '');
+  showFormFor(ext);
   fillCourseQ();
+}
+function showFormFor(ext){
+  const x = $('extSignup'); if (!x) return;
+  x.hidden = !ext; if (ext) $('extSignupBtn').href = ext;
+  const dw = $('dynWrap'), lf = $('form');
+  if (dw) dw.hidden = !!ext || formMode !== 'dyn';
+  if (lf) lf.hidden = !!ext || formMode !== 'legacy';
+}
+/* 報名頁：列出同一個計畫、還在招生的課程讓報名者選 */
+function setupPicker(program){
+  const box = $('coursePick'); if (!box) return;
+  const opts = courseList.filter(c => (c.program || 'other') === program && !isClosed(c));
+  if (opts.length < 2) return false;
+  picking = true;
+  const list = $('pickList'); list.textContent = '';
+  opts.forEach(c => {
+    const b = el('button', 'pick-opt'); b.type = 'button'; b.dataset.id = c.id;
+    b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false');
+    b.appendChild(el('span', 'pick-dot'));
+    const t = el('span', 'pick-txt'); t.appendChild(el('b', '', c.title || ''));
+    const m = [c.date_text && '日期｜' + c.date_text, c.location && '地點｜' + c.location].filter(Boolean).join('　');
+    if (m) t.appendChild(el('small', '', m));
+    if (safeUrl(c.signup_url || '')) t.appendChild(el('small', 'pick-ext', '使用外部報名表'));
+    b.appendChild(t);
+    b.addEventListener('click', () => { selectCourse(c); history.replaceState(null, '', 'signup.html?course=' + encodeURIComponent(c.id)); });
+    list.appendChild(b);
+  });
+  $('chosen').hidden = true;
+  $('signup-title').textContent = ((PROGRAM[program] || PROGRAM.other).label) + '｜報名表';
+  $('signup-lead').textContent = '請先選擇要報名的課程，再填寫下方資料。';
+  box.hidden = false;
+  return true;
+}
+function needPick(){
+  if (picking && !chosenCourse) {
+    $('pickMsg').textContent = '請先選擇要報名的課程';
+    $('coursePick').scrollIntoView({ behavior:'smooth', block:'center' });
+    return true;
+  }
+  return false;
 }
 
 /* ===== 說明會動態報名表（依後台題目產生，送到報名表程式） ===== */
@@ -321,6 +371,7 @@ async function submitDyn(e){
   const msg = $('dqMsg'); msg.textContent = '';
   const hp = document.querySelector('#dynForm input[name=website]');
   if (hp && hp.value) { showDynOk(confirmText, lineUrl); return; } // 機器人填寫：假裝成功
+  if (needPick()) return;
   const answers = readDyn(qs);
   for (const q of qs) {
     const v = answers[q.id]; const empty = !v || (Array.isArray(v) && !v.length);
@@ -347,7 +398,7 @@ function saveDynSignup(qs, answers, email){
     if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) return;
     const labeled = {};
     qs.forEach(q => { labeled[q.label] = answers[q.id]; });
-    const evName = chosenCourse && !isMainEvent(chosenCourse) ? chosenCourse.title : $('signup-title').textContent;
+    const evName = chosenCourse ? chosenCourse.title : $('signup-title').textContent;
     const row = { event: (evName || '').slice(0, 200), answers: labeled, email: email || null };
     const h = { apikey: CFG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
     if (/^eyJ/.test(CFG.supabaseAnonKey)) h.Authorization = 'Bearer ' + CFG.supabaseAnonKey;
@@ -378,11 +429,14 @@ function applySettings(rows){
       const x = el('a', 'ann-btn', '了解更多 →'); x.href = link;
       const cid = (link.match(/course\.html\?id=([0-9a-f-]{36})/i) || [])[1];
       if (cid) {
-        // 公告連到某一門課：在目前頁面跳出課程小視窗，不另開視窗
+        // 公告連到某一門課：在目前頁面跳出課程小視窗，不另開視窗。
+        // 先找「課程名稱和公告文字相同」的課，找不到才用連結裡的課程編號（避免連結貼錯課）
         x.href = 'course.html?id=' + cid;
+        const annT = normT(s.announcement);
         x.addEventListener('click', e => {
           if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-          const c = courseList.find(k => String(k.id) === cid);
+          const c = courseList.find(k => { const t = normT(k.title); return t && annT && (annT.includes(t) || t.includes(annT)); })
+                 || courseList.find(k => String(k.id) === cid);
           if (c) { e.preventDefault(); openCourse(c); }
         });
       } else if (new URL(link).origin !== location.origin) { x.target = '_blank'; x.rel = 'noopener'; }
@@ -411,12 +465,14 @@ function applySettings(rows){
 
   // 報名頁
   if ($('signup')) {
+    formMode = $('form') && !PREVIEW ? 'legacy' : '';
     $('signup-title').textContent = s.event_form_title || ((s.event_title || '說明會') + '｜報名');
     $('signup-lead').textContent = s.event_form_lead || '';
     showChosen(s.event_title || '', [s.event_date && '日期｜' + s.event_date, s.event_place && '地點｜' + s.event_place.replace(/\s*\n\s*/g, ' ')].filter(Boolean).join('\n'));
     if (sig) {
       // 活動改用外部報名表：隱藏本站表單，顯示前往按鈕
       ['form', 'gform', 'dynWrap'].forEach(id => { const n = $(id); if (n) n.hidden = true; });
+      formMode = '';
       const x = $('extSignup'); x.hidden = false; $('extSignupBtn').href = sig;
       return;
     }
@@ -426,6 +482,7 @@ function applySettings(rows){
     if (efQs.length && api) {
       ['form', 'gform'].forEach(id => { const n = $(id); if (n) n.hidden = true; });
       renderDyn(efQs, api, s.event_form_confirm || '', line);
+      formMode = 'dyn';
     }
   }
 }
@@ -439,7 +496,11 @@ if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
   Promise.all([pC, pS]).then(() => {
     // 報名頁網址帶 ?course=課程編號 時，換成那門課
     const wantId = new URLSearchParams(location.search).get('course');
-    if (wantId && $('signup')) { const c = courseList.find(x => String(x.id) === wantId); if (c) selectCourse(c); }
+    if ($('signup')) {
+      const c = wantId ? courseList.find(x => String(x.id) === wantId) : null;
+      setupPicker(c ? (c.program || 'other') : 'women');
+      if (c) selectCourse(c);
+    }
   }).finally(done);
 } else done();
 
@@ -512,6 +573,7 @@ if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
   form.addEventListener('change', e => { const b = e.target.closest('[data-q]'); if (b) setErr(b.dataset.q, ''); });
   form.addEventListener('submit', e => {
     e.preventDefault();
+    if (needPick()) return;
     const checks = [
       ['name', v('name'), '請填寫姓名'],
       ['phone', /^\+?\d{8,12}$/.test(v('phone').replace(/[\s()-]/g,'')), '請填寫可聯絡的電話號碼，例如 0912345678'],
