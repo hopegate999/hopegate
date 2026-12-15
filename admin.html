@@ -194,7 +194,7 @@ table.su td.hope{max-width:260px;white-space:pre-line}
     <section class="panel" id="tab-courses" hidden>
       <div id="courseListView">
         <div class="panel-head">
-          <div><h2>課程與活動</h2><p>這裡的課程會顯示在網站「近期課程與活動」區塊，數字越小排越前面。</p></div>
+          <div><h2>課程與活動</h2><p>課程會顯示在首頁「近期課程與活動」，以及所屬計畫的頁面（例如「親子關係友愛計畫」頁）。排序數字越小排越前面。</p></div>
           <button class="btn btn-gold" type="button" id="newCourse">＋ 新增課程</button>
         </div>
         <div class="list" id="courseRows"></div>
@@ -206,7 +206,7 @@ table.su td.hope{max-width:260px;white-space:pre-line}
         <div class="field"><label for="c-title">課程名稱<i>*</i></label><input id="c-title" type="text" maxlength="80" placeholder="例：AI 生活應用入門班（第一期）"></div>
         <div class="grid2">
           <div class="field"><label for="c-program">所屬計畫</label>
-            <select id="c-program"><option value="women">婦女 AI 培訓計畫</option><option value="family">親子關係友愛計畫</option><option value="kids">兒童潛能發展計畫</option><option value="other">協會活動</option></select></div>
+            <select id="c-program"><option value="women">勞動部婦女AI課程</option><option value="growth">婦女賦能成長計畫</option><option value="family">親子關係友愛計畫</option><option value="kids">兒童潛能發展計畫</option><option value="other">協會活動（只顯示在首頁）</option></select><span class="hint">課程會顯示在首頁「近期課程與活動」，也會顯示在所屬計畫的頁面。</span></div>
           <div class="field"><label for="c-status">狀態</label>
             <select id="c-status"><option>招生中</option><option>即將開課</option><option>已額滿</option><option>已結束</option></select></div>
           <div class="field"><label for="c-date">日期與時間</label><input id="c-date" type="text" maxlength="80" placeholder="例：11/8（六）起，每週六 14:00–16:00"></div>
@@ -228,7 +228,7 @@ table.su td.hope{max-width:260px;white-space:pre-line}
           </div>
         </div>
         <div class="grid2">
-          <div class="field"><label for="c-link">報名連結</label><input id="c-link" type="url" placeholder="https://forms.gle/…"><span class="hint">留空的話，網站上的按鈕會帶到首頁的婦女 AI 報名表。</span></div>
+          <div class="field"><label for="c-link">報名連結</label><input id="c-link" type="url" placeholder="https://forms.gle/…"><span class="hint">留空的話，「我要報名」會帶到網站的報名頁，使用「網站設定」裡的報名題目。</span></div>
           <div class="field"><label for="c-sort">排序</label><input id="c-sort" type="number" value="0"><span class="hint">數字越小越前面。</span></div>
         </div>
         <label class="check"><input type="checkbox" id="c-pub" checked> 公開顯示在網站上</label>
@@ -258,9 +258,9 @@ table.su td.hope{max-width:260px;white-space:pre-line}
       <div class="panel-head"><div><h2>網站設定</h2><p>修改後按「儲存設定」，重新整理網站就會看到。</p></div></div>
       <form class="editor" id="setForm" novalidate>
         <div class="field"><label>活動海報</label>
-          <div id="s-poster-pv" style="max-width:260px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--blue-wash);display:grid;place-items:center;color:var(--muted);font-size:13px"><span>尚未設定海報，首頁顯示預設海報</span></div>
+          <div id="s-poster-pv" style="max-width:260px;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--blue-wash);display:grid;place-items:center;color:var(--muted);font-size:13px"><span>尚未設定海報</span></div>
           <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><label class="btn btn-ghost btn-sm" for="s-poster-file">選擇海報圖片</label><input id="s-poster-file" type="file" accept="image/*" hidden><button class="btn btn-danger btn-sm" type="button" id="s-poster-clear">移除海報</button></div>
-          <span class="hint">首頁「活動」區塊會顯示這張海報。選好圖片後按「儲存設定」才會生效；辦其他活動時也可以在這裡換圖。</span>
+          <span class="hint">「勞動部婦女AI課程」頁會顯示這張海報。選好圖片後按「儲存設定」才會生效；辦其他活動時也可以在這裡換圖。</span>
         </div>
         <div class="field"><label for="s-ann">網站最上方公告</label><input id="s-ann" type="text" maxlength="120" placeholder="例：第一期婦女 AI 培訓班 11 月開課，名額有限！"><span class="hint">留空就不顯示公告列。</span></div>
         <div class="field"><label for="s-annlink">公告連結（選填）</label><input id="s-annlink" type="url" placeholder="https://…"></div>
@@ -269,9 +269,9 @@ table.su td.hope{max-width:260px;white-space:pre-line}
           <div class="field"><label for="s-line">LINE 社群邀請連結</label><input id="s-line" type="url" placeholder="https://line.me/ti/g2/…"><span class="hint">填入後，網站 QR Code 旁會出現「用手機直接加入」按鈕。</span></div>
         </div>
         <div class="field"><label for="s-music">背景音樂（YouTube 連結）</label><input id="s-music" type="url" placeholder="https://youtu.be/…"><span class="hint">貼上 YouTube 影片連結，網站右下角會出現「播放音樂」按鈕。清空後儲存＝不放音樂。</span></div>
-        <div class="field"><label for="s-ev-signup">活動報名連結（說明會區塊的按鈕）</label><input id="s-ev-signup" type="url" placeholder="https://forms.gle/…"><span class="hint">填入後，首頁說明會的按鈕會直接連到這個報名表，並隱藏婦女 AI 的注意事項與報名表。清空＝恢復婦女 AI 報名表。</span></div>
-        <h3 style="margin:22px 0 8px;font-size:17px">活動說明（首頁海報旁的文字）</h3>
-        <span class="hint" style="display:block;margin-bottom:12px">要辦其他活動，改這裡的文字即可。欄位留空，首頁就不顯示該項。</span>
+        <div class="field"><label for="s-ev-signup">活動外部報名連結（選填）</label><input id="s-ev-signup" type="url" placeholder="https://forms.gle/…"><span class="hint">填入後，「勞動部婦女AI課程」頁的「立即報名」會直接連到這個外部報名表。清空＝使用網站自己的報名頁。</span></div>
+        <h3 style="margin:22px 0 8px;font-size:17px">活動說明（「勞動部婦女AI課程」頁海報旁的文字）</h3>
+        <span class="hint" style="display:block;margin-bottom:12px">要辦其他活動，改這裡的文字即可。欄位留空，網頁就不顯示該項。</span>
         <div class="grid2">
           <div class="field"><label for="s-ev-tag">左上角標籤</label><input id="s-ev-tag" type="text" maxlength="20"></div>
           <div class="field"><label for="s-ev-title">活動標題</label><input id="s-ev-title" type="text" maxlength="60"></div>
@@ -288,7 +288,7 @@ table.su td.hope{max-width:260px;white-space:pre-line}
         <div class="ed-foot"><button class="btn btn-blue" type="submit" id="s-save">儲存設定</button></div>
       </form>
       <section class="panel" style="margin:26px 0 0;box-shadow:none;border:1px solid var(--line)">
-        <div class="panel-head"><div><h2 style="font-size:18px">說明會報名表（可隨活動調整）</h2><p>這裡的題目會顯示在首頁說明會區塊。送出後會自動寫入 Google 表單，並寄出確認信。</p></div></div>
+        <div class="panel-head"><div><h2 style="font-size:18px">報名表題目（可隨活動調整）</h2><p>這裡的題目會顯示在網站的報名頁（signup.html）。所有沒有填「報名連結」的課程都使用這份題目。送出後會自動寫入 Google 表單，並寄出確認信。</p></div></div>
         <div class="grid2">
           <div class="field"><label for="s-form-api">報名表程式網址</label><input id="s-form-api" type="url" placeholder="https://script.google.com/macros/s/…/exec"><span class="hint">由 Google Apps Script 部署後取得，部署方式見 form-script 資料夾的 Code.gs。</span></div>
           <div class="field"><label for="s-form-title">報名區標題</label><input id="s-form-title" type="text" maxlength="120" placeholder="例：低醣健康實務班"></div>
@@ -314,7 +314,7 @@ table.su td.hope{max-width:260px;white-space:pre-line}
 const CFG = window.HOPEGATE_CONFIG || {};
 const $ = id => document.getElementById(id);
 const BUCKET = 'hopegate';
-const PROG = { women:'婦女 AI 培訓', family:'親子友愛', kids:'兒童潛能', other:'協會活動' };
+const PROG = { women:'勞動部婦女AI課程', growth:'婦女賦能成長計畫', family:'親子友愛', kids:'兒童潛能', other:'協會活動' };
 
 if (!CFG.supabaseUrl || !CFG.supabaseAnonKey || !window.supabase) { $('setupBox').hidden = false; return; }
 const db = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
@@ -322,7 +322,7 @@ const db = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
 let toastT;
 function toast(text, bad){ const t = $('toast'); t.textContent = text; t.className = 'toast' + (bad ? ' bad' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3200); }
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-function errText(e){ const m = (e && (e.message || e.error_description)) || ''; if (/row-level security|permission|not authorized/i.test(m)) return '沒有權限，請確認這個帳號在管理者名單中'; if (/Failed to fetch|network/i.test(m)) return '連線失敗，請檢查網路後再試一次'; return m || '發生錯誤，請再試一次'; }
+function errText(e){ const m = (e && (e.message || e.error_description)) || ''; if (/check constraint/i.test(m) && /program/i.test(m)) return '資料庫還不接受這個「所屬計畫」，請到 Supabase 的 SQL Editor 執行 allow-programs.sql 裡的指令後再試一次'; if (/row-level security|permission|not authorized/i.test(m)) return '沒有權限，請確認這個帳號在管理者名單中'; if (/Failed to fetch|network/i.test(m)) return '連線失敗，請檢查網路後再試一次'; return m || '發生錯誤，請再試一次'; }
 
 /* 兩段式刪除按鈕 */
 function armDelete(btn, fn){
@@ -677,7 +677,7 @@ async function saveFq(){
   return true;
 }
 $('fqAdd').onclick = () => { fq.push(newQ()); renderFq(); };
-$('fqSave').onclick = async () => { if (await saveFq()) toast('報名題目已儲存，首頁說明會區塊已更新'); };
+$('fqSave').onclick = async () => { if (await saveFq()) toast('報名題目已儲存，網站報名頁已更新'); };
 $('fqBuild').onclick = async () => {
   if (!$('s-form-api').value.trim()) { toast('請先填寫報名表程式網址', true); return; }
   if (!(await saveFq())) return;
@@ -708,7 +708,7 @@ let posterUrl = '', posterFile = null;
 function setPosterPreview(url){
   const pv = $('s-poster-pv'); pv.textContent = '';
   if (url) { const im = document.createElement('img'); im.src = url; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover'; pv.appendChild(im); }
-  else pv.appendChild(el('span', '', '尚未設定海報，首頁顯示預設海報'));
+  else pv.appendChild(el('span', '', '尚未設定海報'));
 }
 $('s-poster-file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; posterFile = f; setPosterPreview(URL.createObjectURL(f)); });
 $('s-poster-clear').onclick = () => { posterFile = null; posterUrl = ''; $('s-poster-file').value = ''; setPosterPreview(''); };

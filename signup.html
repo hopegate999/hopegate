@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>課程報名｜中華希望之門文化協會</title>
+<meta name="description" content="中華希望之門文化協會課程與活動報名表。">
+<meta property="og:title" content="課程報名｜中華希望之門文化協會">
+<meta property="og:description" content="中華希望之門文化協會課程與活動報名表。">
+<meta property="og:image" content="https://hopegate999.github.io/hopegate/assets/hero-wide.jpg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://hopegate999.github.io/hopegate/signup.html">
+<meta property="og:site_name" content="中華希望之門文化協會">
+<link rel="canonical" href="https://hopegate999.github.io/hopegate/signup.html">
+<link rel="icon" href="assets/mark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&family=Noto+Sans+TC:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+
+<div class="announce" id="announce" hidden></div>
+<nav class="nav" id="nav">
+  <div class="wrap">
+    <a href="index.html" class="brand"><img src="assets/mark.png" alt=""><div><b>中華希望之門文化協會</b><small>HOPEGATE CULTURAL ASSOCIATION</small></div></a>
+    <ul>
+      <li><a href="index.html#about">認識協會</a></li>
+      <li><a href="women.html">婦女賦能</a></li>
+      <li><a href="family.html">親子友愛</a></li>
+      <li><a href="kids.html">兒童潛能</a></li>
+      <li><a href="index.html#courses">課程活動</a></li>
+      <li><a href="index.html#join">成為同行者</a></li>
+      <li><a href="ai.html" class="nav-mol">勞動部婦女AI課程</a></li>
+    </ul>
+    <div class="nav-right">
+      <a href="index.html#courses" class="btn btn-gold nav-cta">課程報名</a>
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="menuPanel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>選單</button>
+    </div>
+  </div>
+  <div class="menu-panel" id="menuPanel" hidden></div>
+</nav>
+
+<section class="sky signup-page" id="signup">
+  <div class="wrap">
+    <p class="crumb" style="max-width:920px;margin:0 auto 18px"><a id="backLink" href="ai.html">← 回課程介紹</a>　｜　<a href="index.html#courses">看全部課程</a></p>
+    <div class="signup-head" id="signup-head" style="margin-bottom:28px">
+      <div class="badge">踏出改變的第一步</div>
+      <h2 id="signup-title">課程報名表</h2>
+      <p id="signup-lead"></p>
+    </div>
+    <div class="chosen-big glass" id="chosen" hidden><span>您報名的課程</span><b id="chosenTitle"></b><span class="m" id="chosenMeta"></span></div>
+    <div class="notice fade" id="notice">
+      <h3><span class="warn" aria-hidden="true">⚠️</span>報名注意事項（補助資格）</h3>
+      <ol><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">1</span><span>限女性，年齡不拘</span><em class="sr">可報名</em></li><li class="no"><span class="mk" aria-hidden="true">✕</span><span class="nm">2</span><span>目前有勞保或公保者，無法參加（勞保掛工會者請見第 3 點）</span><em class="sr">不符資格</em></li><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">3</span><span>勞保掛在工會者可以參加，但需簽訂切結書，證明確實沒有工作</span><em class="sr">可報名</em></li><li class="no"><span class="mk" aria-hidden="true">✕</span><span class="nm">4</span><span>勞保掛在公司行號者，無法參加</span><em class="sr">不符資格</em></li><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">5</span><span>有農保者可以報名</span><em class="sr">可報名</em></li><li class="ok"><span class="mk" aria-hidden="true">✓</span><span class="nm">6</span><span>退休滿 180 天的公教人員可以報名</span><em class="sr">可報名</em></li><li class="no"><span class="mk" aria-hidden="true">✕</span><span class="nm">7</span><span>在學學生無法參加</span><em class="sr">不符資格</em></li></ol>
+      <p class="notice-foot">補助資格及金額依主管機關公告與審核結果為準。不確定自己是否符合資格，歡迎來信 <b data-set="contact_email">hopegate999@gmail.com</b> 或於說明會現場詢問。</p>
+    </div>
+    <div id="dynWrap" hidden>
+      <form class="card glass" id="dynForm" novalidate></form>
+      <div class="glass" id="dynOk" hidden></div>
+    </div>
+    <div class="glass ext-signup" id="extSignup" hidden>
+      <h3>報名表會在新分頁開啟</h3>
+      <p style="color:var(--muted)">本活動使用外部報名表，按下按鈕即可填寫。</p>
+      <a class="btn btn-gold" id="extSignupBtn" href="#" target="_blank" rel="noopener">前往報名表 →</a>
+    </div>
+
+    <form class="card glass" id="form" novalidate hidden>
+      <fieldset class="fs">
+        <legend>說明會報名表｜基本資料 <small>1 / 2</small></legend>
+        <div class="grid2">
+          <div class="field" data-q="name"><label for="f-name">姓名<i>*</i></label><input id="f-name" name="name" required autocomplete="name"><span class="errmsg"></span></div>
+          <div class="field" data-q="phone"><label for="f-phone">聯絡電話<i>*</i></label><input id="f-phone" name="phone" type="tel" inputmode="tel" required autocomplete="tel" placeholder="例：0912-345-678"><span class="errmsg"></span></div>
+          <div class="field" data-q="line"><label for="f-line">LINE ID</label><input id="f-line" name="line"><span class="errmsg"></span></div>
+          <div class="field" data-q="email"><label for="f-email">Email</label><input id="f-email" name="email" type="email" autocomplete="email"><span class="errmsg"></span></div>
+          <div class="field" data-q="city"><label for="f-city">居住縣市<i>*</i></label>
+            <select id="f-city" name="city" required><option value="">請選擇</option>
+              <option>臺北市</option><option>新北市</option><option>基隆市</option><option>桃園市</option><option>新竹市</option><option>新竹縣</option><option>苗栗縣</option><option>臺中市</option><option>彰化縣</option><option>南投縣</option><option>雲林縣</option><option>嘉義市</option><option>嘉義縣</option><option>臺南市</option><option>高雄市</option><option>屏東縣</option><option>宜蘭縣</option><option>花蓮縣</option><option>臺東縣</option><option>澎湖縣</option><option>金門縣</option><option>連江縣</option><option>海外</option>
+            </select><span class="errmsg"></span></div>
+        </div>
+        <div class="group" data-q="age"><span class="group-label">年齡區間<i>*</i></span>
+          <div class="chips"><label><input type="radio" name="age" id="age1" value="20–29"><span>20–29</span></label><label><input type="radio" name="age" id="age2" value="30-39"><span>30–39</span></label><label><input type="radio" name="age" id="age3" value="40-49"><span>40–49</span></label><label><input type="radio" name="age" id="age4" value="50-59"><span>50–59</span></label><label><input type="radio" name="age" id="age5" value="60+"><span>60+</span></label></div><span class="errmsg"></span></div>
+        <div class="group" data-q="status"><span class="group-label">目前狀態<i>*</i></span>
+          <div class="chips"><label><input type="radio" name="status" id="st1" value="在職"><span>在職</span></label><label><input type="radio" name="status" id="st2" value="待業中"><span>待業中</span></label><label><input type="radio" name="status" id="st3" value="家庭主婦"><span>家庭主婦</span></label><label><input type="radio" name="status" id="st4" value="二度就業準備中"><span>二度就業準備中</span></label><label><input type="radio" name="status" id="st5" value="自營・創業"><span>自營・創業</span></label><label><input type="radio" name="status" id="st6" value="其它"><span>其他</span></label></div><span class="errmsg"></span></div>
+      </fieldset>
+      <fieldset class="fs">
+        <legend>學習需求與期待 <small>2 / 2</small></legend>
+        <div class="group" data-q="level" style="margin-top:0"><span class="group-label">AI 熟悉程度<i>*</i></span>
+          <div class="chips"><label><input type="radio" name="level" id="lv1" value="完全沒接觸"><span>完全沒接觸</span></label><label><input type="radio" name="level" id="lv2" value="曾用過 ChatGPT"><span>曾用過 ChatGPT</span></label><label><input type="radio" name="level" id="lv3" value="會簡單使用"><span>會簡單使用</span></label><label><input type="radio" name="level" id="lv4" value="工作中經常使用"><span>工作中經常使用</span></label></div><span class="errmsg"></span></div>
+        <div class="group"><span class="group-label">最想學習內容（可複選）</span>
+          <div class="chips multi"><label><input type="checkbox" name="topics" id="tp1" value="AI 基礎"><span>AI 基礎</span></label><label><input type="checkbox" name="topics" id="tp2" value="簡報製作"><span>簡報製作</span></label><label><input type="checkbox" name="topics" id="tp3" value="文書行政"><span>文書行政</span></label><label><input type="checkbox" name="topics" id="tp4" value="影音應用"><span>影音應用</span></label><label><input type="checkbox" name="topics" id="tp5" value="圖片製作"><span>圖片製作</span></label><label><input type="checkbox" name="topics" id="tp6" value="求職應用"><span>求職應用</span></label><label><input type="checkbox" name="topics" id="tp7" value="社群行銷"><span>社群行銷</span></label><label><input type="checkbox" name="topics" id="tp8" value="創業及個人品牌"><span>創業及個人品牌</span></label></div></div>
+        <div class="field group"><label for="f-referrer">推薦人 <small>（選填）</small></label><input id="f-referrer" name="referrer" maxlength="100" placeholder="如有推薦人，請填寫姓名"></div>
+        <div class="field group"><label for="f-hope">參加期待</label><textarea id="f-hope" name="hope" maxlength="800" placeholder="想透過課程達成什麼目標？任何想讓我們知道的事，都歡迎寫下來。"></textarea></div>
+      </fieldset>
+      <div class="form-foot">
+        <button class="btn btn-gold" type="submit" id="submitBtn">送出說明會報名</button>
+        <small>送出後，我們將以電話或 LINE 與妳確認說明會出席。</small>
+      </div>
+    </form>
+
+    <div class="success glass glow" id="success" hidden>
+      <img src="assets/logo.png" alt="中華希望之門文化協會">
+      <h3 id="success-title">報名成功！</h3>
+      <p>謝謝妳踏出改變的第一步。說明會時間：11/02（一）14:00–16:00，地點：台北市忠孝東路四段 270 號 3 樓 Merkaba 教育中心。我們會以電話或 LINE 與妳確認出席。</p>
+      <button class="btn btn-ghost" type="button" id="again">回到報名表</button>
+    </div>
+
+    <div class="gform glass glow" id="gform">
+      <img src="assets/logo.png" alt="中華希望之門文化協會">
+      <h3>說明會報名表</h3>
+      <p>報名表會在新分頁開啟，不需登入即可填寫。</p>
+      <ul>
+        <li><b>基本資料</b>姓名、聯絡電話、LINE ID、Email、居住縣市</li>
+        <li><b>目前狀況</b>年齡區間、目前狀態</li>
+        <li><b>學習需求</b>AI 熟悉程度、最想學習的內容、參加期待</li>
+      </ul>
+      <a class="btn btn-gold" href="https://docs.google.com/forms/d/e/1FAIpQLSf5vfTRNPgOI3nCu8x3OEYOaTqg-voQ3szXy6A0cqujBO0Vog/viewform" target="_blank" rel="noopener">前往報名表 →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="quote fade">Hope opens a door.<br>Empowerment changes a life.</div>
+    <p class="zh fade">為每一個需要機會的人，打開一扇通往希望的門。</p>
+    <img class="logo" src="assets/logo-card.jpg" alt="中華希望之門文化協會 Hopegate Cultural Association">
+    <div class="contact">
+      <span><b>機構</b>社團法人中華希望之門文化協會</span>
+      <span><b>信箱</b><span data-set="contact_email">hopegate999@gmail.com</span></span>
+      <span><b>立案</b>內政部台內團字第 1150002480 號</span>
+    </div>
+    <div class="line-box glass" id="line">
+      <img src="assets/line-card.jpg" alt="中華希望之門文化協會 LINE 社群 QR Code：歡迎加入我們的行列，讓愛與光傳遞到世界每個角落">
+      <div>
+        <b>加入 LINE 社群</b>
+        <p>用手機 LINE 掃描 QR Code，即可加入希望之門社群，接收課程與活動最新消息。</p>
+        <a class="btn btn-line" id="lineBtn" href="#" target="_blank" rel="noopener" hidden>用手機直接加入</a>
+      </div>
+    </div>
+    <p class="copy">© 2026 Hopegate Cultural Association. All rights reserved.</p>
+  </div>
+</footer>
+
+<button type="button" class="music-btn" id="musicBtn" aria-pressed="false" hidden><span class="note" aria-hidden="true">♪</span><span id="musicLabel">播放音樂</span></button>
+<div class="music-box" id="musicBox" hidden></div>
+
+<div class="cm-back" id="cmBack" hidden>
+  <div class="cm-box" role="dialog" aria-modal="true" aria-labelledby="cmTitle">
+    <button class="cm-x" type="button" aria-label="關閉">×</button>
+    <div id="cmBody"></div>
+  </div>
+</div>
+<script src="config.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

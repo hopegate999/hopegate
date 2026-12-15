@@ -566,7 +566,7 @@ footer .copy{margin-top:36px;font-size:16px;color:var(--muted)}
 <script>
 (function(){
 const CFG = window.HOPEGATE_CONFIG || {};
-const PROGRAM = { women:{label:'婦女 AI 培訓', c:'var(--women)'}, family:{label:'親子友愛', c:'var(--family)'}, kids:{label:'兒童潛能', c:'var(--kids)'}, other:{label:'協會活動', c:'var(--sky-700)'} };
+const PROGRAM = { women:{label:'勞動部婦女AI課程', page:'ai.html'}, growth:{label:'婦女賦能成長', page:'women.html'}, family:{label:'親子友愛', page:'family.html'}, kids:{label:'兒童潛能', page:'kids.html'}, other:{label:'協會活動', page:'index.html#courses'} };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 const safeUrl = u => { if (!u) return ''; try { const x = new URL(u, location.href); return /^https?:$/.test(x.protocol) ? x.href : ''; } catch(e) { return ''; } };
 const root = document.getElementById('root');
@@ -613,14 +613,14 @@ function render(c){
   if (!closed) {
     const link = safeUrl(c.signup_url || '');
     const a = el('a', 'btn btn-gold', '我要報名 →');
-    a.href = link || 'index.html?course=' + encodeURIComponent(c.id) + '#signup';
+    a.href = link || 'signup.html?course=' + encodeURIComponent(c.id);
     if (link) { a.target = '_blank'; a.rel = 'noopener'; }
     f.appendChild(a);
   }
   b.appendChild(f);
   card.appendChild(b);
   root.appendChild(card);
-  const back = el('div', 'cd-back'); const bl = el('a', 'btn btn-ghost', '← 回課程與活動'); bl.href = 'index.html#courses'; back.appendChild(bl);
+  const back = el('div', 'cd-back'); const bl = el('a', 'btn btn-ghost', '← 回' + (c.program && c.program !== 'other' ? p.label : '課程與活動')); bl.href = p.page; back.appendChild(bl);
   root.appendChild(back);
 }
 })();
