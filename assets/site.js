@@ -566,10 +566,11 @@ if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
   }).finally(done);
 } else done();
 
-/* ===== 首頁：點「了解計畫」在小視窗打開計畫頁，不換網址 ===== */
+/* ===== 首頁的「了解計畫」、各頁「協會的其他計畫」的「看計畫」：在小視窗打開計畫頁，不換頁 ===== */
 (function(){
   const PAGES = { 'women.html':'women', 'family.html':'family', 'kids.html':'kids' };
-  if (EMBED || !$('entryGrid')) return;   // 只有首頁才用小視窗
+  if (EMBED) return;
+  const HOME = !!$('entryGrid');   // 首頁：所有計畫連結都用小視窗；其他頁：只有「協會的其他計畫」
   let modal = null, pushed = false;
   function build(){
     modal = el('div', 'pg-modal'); modal.hidden = true;
@@ -609,6 +610,7 @@ if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const page = PAGES[a.getAttribute('href')]; if (!page) return;
+    if (!HOME && !a.closest('.others-sec')) return;
     e.preventDefault(); open(a.getAttribute('href'));
   });
   // 分享的網址帶 #women、#family、#kids 時，直接打開那個計畫
@@ -617,8 +619,7 @@ if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
     const hit = Object.keys(PAGES).find(k => PAGES[k] === h);
     if (hit && (!modal || modal.hidden)) open(hit, false);
   }
-  fromHash();
-  addEventListener('hashchange', fromHash);
+  if (HOME) { fromHash(); addEventListener('hashchange', fromHash); }
 })();
 
 /* ===== 舊版說明會報名表 → Google 表單（後台沒有設定題目時才會用到） ===== */
