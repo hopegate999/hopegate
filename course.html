@@ -612,8 +612,8 @@ function render(c){
   const f = el('div', 'cd-foot');
   if (!closed) {
     const link = safeUrl(c.signup_url || '');
-    const a = el('a', 'btn btn-gold', link ? '我要報名 →' : '洽詢與報名 →');
-    a.href = link || 'index.html#signup';
+    const a = el('a', 'btn btn-gold', '我要報名 →');
+    a.href = link || 'index.html?course=' + encodeURIComponent(c.id) + '#signup';
     if (link) { a.target = '_blank'; a.rel = 'noopener'; }
     f.appendChild(a);
   }

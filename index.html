@@ -482,6 +482,10 @@ body:not(.loaded) #signup .wrap{visibility:hidden}
 #form-start{scroll-margin-top:80px}
 @media(max-width:980px){.event{grid-template-columns:1fr}.poster{max-width:640px;margin:0 auto}}
 @media(max-width:480px){.event-info{padding:26px 20px}.event-info dd{font-size:19px}.event-info dt{font-size:18px}.event-info .btn{font-size:18px;padding:14px 26px}}
+.chosen{max-width:920px;margin:0 auto 26px;padding:16px 24px;border-radius:18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between}
+.chosen span{color:var(--muted);font-size:16px}
+.chosen b{display:block;color:var(--navy);font-size:20px}
+.chosen a{color:var(--sky-700);font-weight:600;white-space:nowrap}
 .notice{max-width:920px;margin:0 auto 26px;padding:18px 24px;border-radius:18px;background:#fffaf0;border:2px solid #f2b929}
 .notice h3{display:flex;align-items:center;gap:8px;font-size:20px;color:#7a4a00;margin-bottom:10px}
 .notice ol{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px}
@@ -1032,7 +1036,8 @@ footer .copy{margin-top:36px;font-size:16px;color:var(--muted)}
       <h2 id="signup-title">婦女 AI 培力賦能講座・補助說明會｜說明會報名表</h2>
       <p id="signup-lead">零基礎也能開始！歡迎對 AI 學習、二度就業、職涯轉型或補助課程有興趣的女性報名說明會。</p>
     </div>
-    <div class="event fade">
+    <div class="chosen glass" id="chosen" hidden><div><span>您報名的課程</span><b id="chosenTitle"></b><span id="chosenMeta"></span></div><a href="#courses">← 換其他課程</a></div>
+    <div class="event fade" id="evBox">
       <a class="poster" id="posterLink" href="#" target="_blank" rel="noopener" hidden><img id="posterImg" alt="活動海報" loading="lazy"></a>
       <div class="event-info glass">
         <span class="tagx" id="ev-tag">公益免費</span>
@@ -1246,9 +1251,9 @@ function openCourse(c){
   const f = el('div', 'cd-foot');
   if (!closed) {
     const link = safeUrl(c.signup_url || '');
-    const a = el('a', 'btn btn-gold', link ? '我要報名 →' : '洽詢與報名 →');
+    const a = el('a', 'btn btn-gold', '我要報名 →');
     if (link) { a.href = link; a.target = '_blank'; a.rel = 'noopener'; }
-    else { a.href = '#signup'; a.addEventListener('click', e => { e.preventDefault(); closeCourse(); document.getElementById('signup').scrollIntoView({ behavior: 'smooth' }); }); }
+    else { a.href = '#signup'; a.addEventListener('click', e => { e.preventDefault(); closeCourse(); selectCourse(c); }); }
     f.appendChild(a);
   }
   b.appendChild(f); card.appendChild(b); body.appendChild(card);
@@ -1259,7 +1264,44 @@ function openCourse(c){
 document.getElementById('cmBack').addEventListener('click', e => { if (e.target.id === 'cmBack' || e.target.classList.contains('cm-x')) closeCourse(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('cmBack').hidden) closeCourse(); });
 
+/* ===== 選課報名：在課程卡片按「我要報名」，報名區就換成那門課 ===== */
+let chosenCourse = null, courseList = [], evTitleSet = '', baseSignupTitle = null;
+const normT = t => (t || '').replace(/[^0-9A-Za-z㐀-鿿]/g, '').toLowerCase();
+// 選的課程就是後台「活動說明」那個活動時，沿用原本的活動資訊與報名名稱
+const isMainEvent = c => { const a = normT(c && c.title), b = normT(evTitleSet); return !!a && !!b && (a.includes(b) || b.includes(a)); };
+function fillCourseQ(){
+  if (!chosenCourse) return;
+  document.querySelectorAll('#dynForm .dq-q').forEach(box => {
+    const lab = (box.querySelector('label') || {}).textContent || '';
+    if (!/課程/.test(lab)) return;
+    const t = chosenCourse.title || '', nt = normT(t);
+    const opts = [...box.querySelectorAll('input[type=radio],input[type=checkbox],option')].filter(o => o.value);
+    const hit = opts.find(o => normT(o.value) && (normT(o.value).includes(nt) || nt.includes(normT(o.value))));
+    if (hit) { if (hit.tagName === 'OPTION') hit.selected = true; else hit.checked = true; return; }
+    const f = box.querySelector('input[type=text],textarea');
+    if (f && !f.value) f.value = t;
+  });
+}
+function selectCourse(c, instant){
+  chosenCourse = c;
+  const main = isMainEvent(c);
+  document.getElementById('chosen').hidden = false;
+  document.getElementById('chosenTitle').textContent = c.title || '';
+  document.getElementById('chosenMeta').textContent = [c.date_text && '日期｜' + c.date_text, c.location && '地點｜' + c.location].filter(Boolean).join('　');
+  document.getElementById('evBox').hidden = !main;
+  const st = document.getElementById('signup-title');
+  if (baseSignupTitle === null) baseSignupTitle = st.textContent;
+  st.textContent = main ? baseSignupTitle : (c.title || '') + '｜報名';
+  const women = (c.program || '') === 'women';
+  const notice = document.getElementById('notice');
+  notice.hidden = !women;
+  fillCourseQ();
+  const target = women ? notice : document.getElementById('form-start');
+  setTimeout(() => (women || main ? document.getElementById('chosen') : target).scrollIntoView({ behavior: instant ? 'auto' : 'smooth', block: 'start' }), 30);
+}
+
 function renderCourses(list){
+  courseList = list || [];
   const box = document.getElementById('courseList'), empty = document.getElementById('courseEmpty'), filters = document.getElementById('filters');
   box.textContent = '';
   if (!list.length) { empty.hidden = false; filters.hidden = true; return; }
@@ -1289,9 +1331,10 @@ function renderCourses(list){
     f.appendChild(det);
     if (!closed) {
       const link = safeUrl(c.signup_url || '');
-      const a = el('a', 'btn btn-gold', link ? '我要報名 →' : '洽詢與報名 →');
+      const a = el('a', 'btn btn-gold', '我要報名 →');
       a.href = link || '#signup';
       if (link) { a.target = '_blank'; a.rel = 'noopener'; }
+      else a.addEventListener('click', e => { e.preventDefault(); selectCourse(c); });
       f.appendChild(a);
     }
     card.appendChild(f);
@@ -1354,6 +1397,7 @@ function renderDyn(qs, api, confirmText, lineUrl){
   const btn = el('button', 'btn btn-gold', '送出報名'); btn.type = 'submit'; btn.id = 'dqBtn'; form.appendChild(btn);
   form.onsubmit = submitDyn;
   form.hidden = false; wrap.hidden = false;
+  fillCourseQ();
 }
 function readDyn(qs){
   const answers = {};
@@ -1399,7 +1443,8 @@ function saveDynSignup(qs, answers, email){
     if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) return;
     const labeled = {};
     qs.forEach(q => { labeled[q.label] = answers[q.id]; });
-    const row = { event: (document.getElementById('signup-title').textContent || '').slice(0, 200), answers: labeled, email: email || null };
+    const evName = chosenCourse && !isMainEvent(chosenCourse) ? chosenCourse.title : document.getElementById('signup-title').textContent;
+    const row = { event: (evName || '').slice(0, 200), answers: labeled, email: email || null };
     const h = { apikey: CFG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
     if (/^eyJ/.test(CFG.supabaseAnonKey)) h.Authorization = 'Bearer ' + CFG.supabaseAnonKey;
     fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/hg_signups', { method: 'POST', headers: h, body: JSON.stringify(row), keepalive: true }).catch(() => {});
@@ -1415,6 +1460,7 @@ function showDynOk(confirmText, lineUrl){
 }
 function applySettings(rows){
   const s = {}; rows.forEach(r => s[r.key] = r.value || '');
+  evTitleSet = s.event_form_title || s.event_title || '';
   if (s.announcement) {
     const a = document.getElementById('announce'); a.textContent = '';
     a.appendChild(el('span', 'ann-tag', '最新消息'));
@@ -1470,9 +1516,12 @@ document.getElementById('filters').addEventListener('click', e => {
 let musicSet = false;
 const _setupMusic = setupMusic; setupMusic = u => { musicSet = true; _setupMusic(u); };
 if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
-  sb('hg_courses', 'select=*&published=eq.true&order=sort.asc,created_at.desc').then(renderCourses).catch(() => {});
+  const pC = sb('hg_courses', 'select=*&published=eq.true&order=sort.asc,created_at.desc').then(renderCourses).catch(() => {});
   sb('hg_photos', 'select=*&published=eq.true&order=sort.asc,created_at.desc').then(renderGallery).catch(() => {});
-  sb('hg_settings', 'select=key,value').then(applySettings).catch(() => {}).finally(() => { if (!musicSet) setupMusic(DEFAULT_MUSIC); document.body.classList.add('loaded'); });
+  const pS = sb('hg_settings', 'select=key,value').then(applySettings).catch(() => {}).finally(() => { if (!musicSet) setupMusic(DEFAULT_MUSIC); document.body.classList.add('loaded'); });
+  // 網址帶 ?course=課程編號（課程詳情頁的「我要報名」）時，直接選好那門課
+  const wantId = new URLSearchParams(location.search).get('course');
+  if (wantId) Promise.all([pC, pS]).then(() => { const c = courseList.find(x => String(x.id) === wantId); if (c) selectCourse(c, true); });
 } else { setupMusic(DEFAULT_MUSIC); document.body.classList.add('loaded'); }
 
 /* ===== 婦女 AI 報名表 → Google 表單 ===== */

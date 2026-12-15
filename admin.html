@@ -405,7 +405,9 @@ async function loadSignups(){
 }
 function renderSignups(){
   const tb = $('suRows'); tb.textContent = '';
-  $('suCount').textContent = '共 ' + signups.length + ' 筆';
+  const byEv = {}; signups.forEach(r => { const k = r.event || '未分類'; byEv[k] = (byEv[k] || 0) + 1; });
+  const parts = Object.keys(byEv).map(k => k + ' ' + byEv[k] + ' 筆');
+  $('suCount').textContent = '共 ' + signups.length + ' 筆' + (parts.length > 1 ? '（' + parts.join('、') + '）' : '');
   $('suEmpty').hidden = signups.length > 0; $('suEmpty').textContent = '目前還沒有報名資料。';
   signups.forEach(r => {
     const tr = el('tr');
