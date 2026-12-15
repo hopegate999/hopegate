@@ -229,6 +229,7 @@ table.su td.hope{max-width:260px;white-space:pre-line}
         </div>
         <div class="grid2">
           <div class="field"><label for="c-link">報名連結</label><input id="c-link" type="url" placeholder="https://forms.gle/…"><span class="hint">留空的話，「我要報名」會帶到網站的報名頁，使用「網站設定」裡的報名題目。</span></div>
+          <div class="field"><label for="c-fee">課程費用（只在報名表顯示）</label><input id="c-fee" type="text" maxlength="60" placeholder="例：NT$ 8,000"><span class="hint">不會顯示在課程卡片和課程介紹，報名者在報名表選了這門課才會看到。留空＝不顯示費用。</span></div>
           <div class="field"><label for="c-sort">排序</label><input id="c-sort" type="number" value="0"><span class="hint">數字越小越前面。</span></div>
         </div>
         <label class="check"><input type="checkbox" id="c-pub" checked> 公開顯示在網站上</label>
@@ -284,6 +285,10 @@ table.su td.hope{max-width:260px;white-space:pre-line}
         <div class="field"><label for="s-ev-place">地點</label><textarea id="s-ev-place" rows="2" maxlength="120"></textarea><span class="hint">可換行。</span></div>
         <div class="field"><label for="s-ev-target">對象</label><textarea id="s-ev-target" rows="2" maxlength="160"></textarea><span class="hint">可換行。</span></div>
         <div class="field"><label for="s-ev-content">內容</label><textarea id="s-ev-content" rows="2" maxlength="200"></textarea><span class="hint">可換行。</span></div>
+        <div class="grid2">
+          <div class="field"><label for="s-ev-fee">活動費用（只在報名表顯示）</label><input id="s-ev-fee" type="text" maxlength="60" placeholder="例：NT$ 8,000"><span class="hint">這個活動沒有建成課程卡片時才會用到；有課程卡片時，請在課程裡填費用。</span></div>
+          <div class="field"><label for="s-fee-note">費用說明（報名表費用下方的小字）</label><textarea id="s-fee-note" rows="3" maxlength="300"></textarea><span class="hint">只顯示在有填費用的課程。</span></div>
+        </div>
         <div class="field"><label for="s-ev-note">底部小字（補助說明、主辦單位等）</label><textarea id="s-ev-note" rows="3" maxlength="300"></textarea><span class="hint">可換行。</span></div>
         <div class="ed-foot"><button class="btn btn-blue" type="submit" id="s-save">儲存設定</button></div>
       </form>
@@ -504,7 +509,7 @@ function renderCourses(){
     const tg = el('button', 'btn btn-ghost btn-sm', c.published ? '隱藏' : '公開'); tg.type = 'button';
     tg.onclick = async () => { tg.disabled = true; const { error } = await db.from('hg_courses').update({ published: !c.published }).eq('id', c.id); if (error) toast(errText(error), true); else toast(c.published ? '已從網站隱藏' : '已公開到網站'); loadCourses(); };
     const del = el('button', 'btn btn-danger btn-sm', '刪除'); del.type = 'button';
-    armDelete(del, async () => { const { error } = await db.from('hg_courses').delete().eq('id', c.id); if (error) { toast(errText(error), true); return; } await removeFile(c.image_url); toast('已刪除課程'); loadCourses(); });
+    armDelete(del, async () => { const { error } = await db.from('hg_courses').delete().eq('id', c.id); if (error) { toast(errText(error), true); return; } await removeFile(c.image_url); if (courseFees[c.id]) saveFee(c.id, '').catch(() => {}); toast('已刪除課程'); loadCourses(); });
     acts.append(ed, tg, del); r.appendChild(acts); box.appendChild(r);
   });
 }
@@ -518,6 +523,7 @@ function openEditor(c){
   $('edTitle').textContent = c ? '編輯課程' : '新增課程';
   $('c-title').value = c ? c.title : ''; $('c-program').value = c ? c.program : 'women'; $('c-status').value = c ? (c.status || '招生中') : '招生中';
   $('c-date').value = c ? (c.date_text || '') : ''; $('c-loc').value = c ? (c.location || '') : ''; $('c-sum').value = c ? (c.summary || '') : '';
+  $('c-fee').value = c ? (courseFees[c.id] || '') : '';
   $('c-link').value = c ? (c.signup_url || '') : ''; $('c-sort').value = c ? c.sort : 0; $('c-pub').checked = c ? c.published : true;
   $('c-file').value = ''; setPreview(imgUrl);
   $('courseListView').hidden = true; $('courseForm').hidden = false; $('c-title').focus(); scrollTo({ top:0, behavior:'smooth' });
@@ -539,8 +545,10 @@ $('courseForm').addEventListener('submit', async e => {
     let url = imgUrl;
     if (pendingFile) url = await upload(pendingFile, 'courses');
     const row = { title, program:$('c-program').value, status:$('c-status').value, date_text:$('c-date').value.trim(), location:$('c-loc').value.trim(), summary:$('c-sum').value.trim(), signup_url:link, image_url:url, sort:parseInt($('c-sort').value, 10) || 0, published:$('c-pub').checked };
-    const q = editing ? db.from('hg_courses').update(row).eq('id', editing.id) : db.from('hg_courses').insert(row);
-    const { error } = await q; if (error) throw error;
+    const q = editing ? db.from('hg_courses').update(row).eq('id', editing.id).select('id').single() : db.from('hg_courses').insert(row).select('id').single();
+    const { data: saved, error } = await q; if (error) throw error;
+    const fee = $('c-fee').value.trim(), cid = (saved && saved.id) || (editing && editing.id);
+    if (cid && (fee || courseFees[cid])) await saveFee(cid, fee);
     if (oldUrl && oldUrl !== url) removeFile(oldUrl);
     toast(editing ? '已更新課程' : '已新增課程'); closeEditor(); loadCourses();
   } catch(err) { toast(errText(err), true); }
@@ -592,10 +600,17 @@ drop.addEventListener('drop', e => uploadPhotos(e.dataTransfer.files));
 /* ===== 設定 ===== */
 const SETS = { announcement:'s-ann', announcement_link:'s-annlink', contact_email:'s-mail', line_url:'s-line', music_url:'s-music',
   event_tag:'s-ev-tag', event_title:'s-ev-title', event_slogan:'s-ev-slogan', event_date:'s-ev-date', event_place:'s-ev-place',
-  event_target:'s-ev-target', event_content:'s-ev-content', event_start:'s-ev-start', event_note:'s-ev-note', event_signup_url:'s-ev-signup',
+  event_target:'s-ev-target', event_content:'s-ev-content', event_start:'s-ev-start', event_note:'s-ev-note', event_signup_url:'s-ev-signup', event_fee:'s-ev-fee', fee_note:'s-fee-note',
   form_api_url:'s-form-api', event_form_title:'s-form-title', event_form_lead:'s-form-lead', event_form_confirm:'s-form-confirm',
   broadcast_subject:'b-subject', broadcast_body:'b-body' };
 // 尚未儲存過的活動說明，先顯示目前網頁上的預設文字
+const FEE_NOTE_DEFAULT = '此費用由學員先行繳納。符合資格者完成課程，並依規定向勞動部提出申請後，可獲退還。';
+let courseFees = {};   // 每門課的費用：{ 課程編號: '費用文字' }，存在網站設定 course_fees
+async function saveFee(id, fee){
+  if (fee) courseFees[id] = fee; else delete courseFees[id];
+  const { error } = await db.from('hg_settings').upsert([{ key:'course_fees', value: JSON.stringify(courseFees) }]);
+  if (error) throw error;
+}
 const EV_DEFAULT = {
   event_tag:'公益免費', event_title:'婦女 AI 培力賦能講座・補助說明會', event_slogan:'一起學 AI，開啟新的可能',
   event_date:'11/02（一）14:00–16:00', event_place:'台北市忠孝東路四段 270 號 3 樓 Merkaba 教育中心',
@@ -608,6 +623,9 @@ async function loadSettings(){
   if (!(data || []).some(r => r.key === 'music_url')) $('s-music').value = 'https://youtu.be/KIunwCFWDUE';
   (data || []).forEach(r => { if (SETS[r.key]) $(SETS[r.key]).value = r.value || ''; });
   Object.keys(EV_DEFAULT).forEach(k => { if (!(data || []).some(r => r.key === k)) $(SETS[k]).value = EV_DEFAULT[k]; });
+  if (!(data || []).some(r => r.key === 'fee_note')) $('s-fee-note').value = FEE_NOTE_DEFAULT;
+  const cf = (data || []).find(r => r.key === 'course_fees');
+  try { courseFees = cf && cf.value ? JSON.parse(cf.value) : {}; } catch (e) { courseFees = {}; }
   const ef = (data || []).find(r => r.key === 'event_form');
   try { fq = ef && ef.value ? JSON.parse(ef.value) : []; } catch (e) { fq = []; }
   renderFq();

@@ -683,4 +683,8 @@ footer .copy{margin-top:36px;font-size:16px;color:var(--muted)}
 .pick-txt small{font-size:16px;color:var(--sky-700)}
 .pick-txt small.pick-ext{color:var(--gold-deep);font-weight:700}
 .pick-msg{color:var(--err);font-weight:700;margin-top:10px}
-.pick-msg:empty{display:none}
+.pick-msg:empty{display:none}/* 報名頁：課程費用 */
+.fee-box{max-width:920px;margin:-8px auto 26px;padding:20px 28px;border-radius:20px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:baseline;border-left:6px solid var(--mol)}
+.fee-box .fee-label{font-weight:700;color:var(--sky-700);font-size:18px}
+.fee-box b{font-family:var(--serif);font-size:clamp(24px,2.6vw,30px);color:var(--navy)}
+.fee-box p{grid-column:1/-1;font-size:16.5px;color:var(--muted);line-height:1.7}

@@ -303,10 +303,26 @@ function selectCourse(c){
   const notice = $('notice'); if (notice) notice.hidden = !(main || (c.program || '') === 'women');
   const back = $('backLink');
   if (back && c.program) { const pg = { women:'ai.html', growth:'women.html', family:'family.html', kids:'kids.html' }[c.program]; if (pg) back.href = pg; }
+  showFee(c);
   // 這門課有自己的外部報名表：顯示前往按鈕，隱藏本站報名表
   const ext = safeUrl(c.signup_url || '');
   showFormFor(ext);
   fillCourseQ();
+}
+/* 課程費用只在報名頁、選了課程之後才顯示（後台「課程與活動」或「網站設定」填寫） */
+function feeOf(c){
+  if (!c) return '';
+  let fees = {}; try { fees = S.course_fees ? JSON.parse(S.course_fees) : {}; } catch (e) { fees = {}; }
+  return (fees[c.id] || (isMainEvent(c) ? S.event_fee : '') || '').trim();
+}
+function showFee(c){
+  const box = $('feeBox'); if (!box) return;
+  const fee = feeOf(c);
+  box.hidden = !fee;
+  $('feeAmt').textContent = fee;
+  const note = 'fee_note' in S ? S.fee_note : '此費用由學員先行繳納。符合資格者完成課程，並依規定向勞動部提出申請後，可獲退還。';
+  $('feeNote').textContent = note;
+  $('feeNote').hidden = !note;
 }
 function showFormFor(ext){
   const x = $('extSignup'); if (!x) return;
@@ -437,6 +453,7 @@ function saveDynSignup(qs, answers, email){
     if (!CFG.supabaseUrl || !CFG.supabaseAnonKey) return;
     const labeled = {};
     qs.forEach(q => { labeled[q.label] = answers[q.id]; });
+    const fee = feeOf(chosenCourse); if (fee) labeled['課程費用'] = fee;
     const evName = chosenCourse ? chosenCourse.title : $('signup-title').textContent;
     const row = { event: (evName || '').slice(0, 200), answers: labeled, email: email || null };
     const h = { apikey: CFG.supabaseAnonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' };
