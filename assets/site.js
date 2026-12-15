@@ -151,6 +151,38 @@ function openCourse(c){
   document.body.style.overflow = 'hidden';
   document.querySelector('#cmBack .cm-x').focus();
 }
+/* 活動說明小視窗（內容來自後台「網站設定 → 活動說明」，跟勞動部婦女AI課程頁海報旁的文字一樣） */
+function openEvent(s){
+  if (!$('cmBack')) { location.href = 'ai.html'; return; }
+  const body = $('cmBody'); body.textContent = '';
+  const card = el('div', 'cd-card');
+  const im = el('div', 'cd-img');
+  const src = safeUrl(s.poster_url || '');
+  if (src) { const img = el('img'); img.src = src; img.alt = s.event_title || '活動海報'; im.appendChild(img); }
+  const tags = el('div', 'cd-tags'); tags.appendChild(el('span', 'cd-tag', '勞動部婦女AI課程'));
+  if (s.event_tag) tags.appendChild(el('span', 'cd-tag gold', s.event_tag));
+  im.appendChild(tags); card.appendChild(im);
+  const b = el('div', 'cd-body');
+  const h = el('h2', 'cd-title', s.event_title || ''); h.id = 'cmTitle'; b.appendChild(h);
+  if (s.event_slogan) b.appendChild(el('p', 'cd-sum', s.event_slogan));
+  const meta = el('div', 'cd-meta'); meta.style.marginTop = '14px';
+  [['日期', s.event_date], ['地點', s.event_place], ['對象', s.event_target], ['開課', s.event_start]].forEach(([k, v]) => {
+    if (v) { const d = el('div', '', k + '｜' + v.replace(/\s*\n\s*/g, ' ')); meta.appendChild(d); }
+  });
+  if (meta.childNodes.length) b.appendChild(meta);
+  if (s.event_content) b.appendChild(el('p', 'cd-sum', s.event_content));
+  if (s.event_note) { const n = el('p', 'cd-sum', s.event_note); n.style.cssText = 'margin-top:14px;font-size:15px;color:#5d6f85'; b.appendChild(n); }
+  const f = el('div', 'cd-foot');
+  const sig = safeUrl(s.event_signup_url || '');
+  const a = el('a', 'btn btn-gold', '立即報名 →'); a.href = sig || 'signup.html?course=event';
+  if (sig) { a.target = '_blank'; a.rel = 'noopener'; }
+  const more = el('a', 'btn btn-ghost', '看專區完整介紹'); more.href = 'ai.html'; more.style.marginLeft = '10px';
+  f.append(a, more);
+  b.appendChild(f); card.appendChild(b); body.appendChild(card);
+  $('cmBack').hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.querySelector('#cmBack .cm-x').focus();
+}
 if ($('cmBack')) {
   $('cmBack').addEventListener('click', e => { if (e.target.id === 'cmBack' || e.target.classList.contains('cm-x')) closeCourse(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('cmBack').hidden) closeCourse(); });
@@ -163,7 +195,9 @@ function renderCourses(list){
   const box = $('courseList'); if (!box) return;
   const empty = $('courseEmpty'), filters = $('filters');
   const want = PAGE_PROGRAM ? PAGE_PROGRAM.split(',') : null;
-  const shown = want ? courseList.filter(c => want.includes(c.program || 'other')) : courseList;
+  let shown = want ? courseList.filter(c => want.includes(c.program || 'other')) : courseList;
+  // 勞動部婦女AI課程頁：上方已經有活動海報與說明，下方課程清單就不再重複放同一門課
+  if ('hideMain' in document.body.dataset && evTitleSet) shown = shown.filter(c => !isMainEvent(c));
   box.textContent = '';
   if (!shown.length) { if (empty) empty.hidden = false; if (filters) filters.hidden = true; return; }
   if (empty) empty.hidden = true;
@@ -285,6 +319,8 @@ function showFormFor(ext){
 function setupPicker(program){
   const box = $('coursePick'); if (!box) return;
   const opts = courseList.filter(c => (c.program || 'other') === program && !isClosed(c));
+  // 後台「活動說明」的活動如果沒有建成課程，也放進選項（勞動部婦女AI課程）
+  if (program === 'women' && evTitleSet && !opts.some(isMainEvent)) opts.unshift(eventCourse());
   if (opts.length < 2) return false;
   picking = true;
   const list = $('pickList'); list.textContent = '';
@@ -305,6 +341,9 @@ function setupPicker(program){
   $('signup-lead').textContent = '請先選擇要報名的課程，再填寫下方資料。';
   box.hidden = false;
   return true;
+}
+function eventCourse(){
+  return { id:'event', title:S.event_title || evTitleSet, program:'women', date_text:S.event_date || '', location:(S.event_place || '').replace(/\s*\n\s*/g, ' '), signup_url:S.event_signup_url || '' };
 }
 function needPick(){
   if (picking && !chosenCourse) {
@@ -433,11 +472,16 @@ function applySettings(rows){
         // 先找「課程名稱和公告文字相同」的課，找不到才用連結裡的課程編號（避免連結貼錯課）
         x.href = 'course.html?id=' + cid;
         const annT = normT(s.announcement);
+        const evT = normT(s.event_title);
         x.addEventListener('click', e => {
           if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-          const c = courseList.find(k => { const t = normT(k.title); return t && annT && (annT.includes(t) || t.includes(annT)); })
-                 || courseList.find(k => String(k.id) === cid);
-          if (c) { e.preventDefault(); openCourse(c); }
+          const same = t => t && annT && (annT.includes(t) || t.includes(annT));
+          const c = courseList.find(k => same(normT(k.title)));
+          if (c) { e.preventDefault(); openCourse(c); return; }
+          // 公告就是後台「活動說明」的活動：跳出活動說明小視窗
+          if (same(evT)) { e.preventDefault(); openEvent(s); return; }
+          const byId = courseList.find(k => String(k.id) === cid);
+          if (byId) { e.preventDefault(); openCourse(byId); }
         });
       } else if (new URL(link).origin !== location.origin) { x.target = '_blank'; x.rel = 'noopener'; }
       a.appendChild(x);
@@ -494,10 +538,11 @@ if (!PREVIEW && CFG.supabaseUrl && CFG.supabaseAnonKey) {
   if ($('gallery')) sb('hg_photos', 'select=*&published=eq.true&order=sort.asc,created_at.desc').then(renderGallery).catch(() => {});
   const pS = sb('hg_settings', 'select=key,value').then(applySettings).catch(() => {});
   Promise.all([pC, pS]).then(() => {
+    if ('hideMain' in document.body.dataset) renderCourses(courseList);
     // 報名頁網址帶 ?course=課程編號 時，換成那門課
     const wantId = new URLSearchParams(location.search).get('course');
     if ($('signup')) {
-      const c = wantId ? courseList.find(x => String(x.id) === wantId) : null;
+      const c = wantId === 'event' ? eventCourse() : wantId ? courseList.find(x => String(x.id) === wantId) : null;
       setupPicker(c ? (c.program || 'other') : 'women');
       if (c) selectCourse(c);
     }
